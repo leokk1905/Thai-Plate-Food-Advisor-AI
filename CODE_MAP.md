@@ -5,7 +5,7 @@ The backend is plain Python modules grouped by step: `enrichment/` prepares the 
 `server.py` and `cli.py` are two front doors onto the same functions. `testing/` is the evaluation,
 kept separate so it imports the real pipeline instead of re-implementing it.
 
-| file | lines | what it does |
+| File | Lines | What it does |
 |---|---|---|
 | `backend/itinerary/planner.py` | 232 | The core. `filter_dishes` is the safety-critical step: region, allergens, spice and diet checked with plain set and number comparisons, failing closed when a value is missing. `build_daily_plan` spreads the safe dishes across the days. `generate_narrative` and `generate_narrative_rag` build the prompts that tell the model to write only from the approved dishes. |
 | `backend/enrichment/enrich.py` | 204 | Runs once over the raw dish list. Maps every ingredient to allergens and diet exclusions from `ingredient_allergen_map.json` in code, lists any ingredient it cannot match, and asks `claude-haiku-4.5` only for a flavour profile. |

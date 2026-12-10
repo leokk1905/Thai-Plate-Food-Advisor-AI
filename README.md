@@ -1,6 +1,8 @@
-# ThaiPlate: an allergy-safe Thai food guide for travellers
+# ThaiPlate — Allergy-Safe Thai Food Guide
 
-PE6201 Emerging AI Technologies · NTU · Chanchai (Leo) Chan
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white) ![Embeddings](https://img.shields.io/badge/retrieval-all--MiniLM--L6--v2-6f42c1) ![LLM](https://img.shields.io/badge/LLM-OpenRouter-555) ![Course](https://img.shields.io/badge/NTU-PE6201-c8102e)
+
+*PE6201 Emerging AI Technologies · NTU · Chanchai (Leo) Chan*
 
 ThaiPlate plans what a traveller eats in Thailand around their allergies, diet, spice tolerance,
 region and cravings. Plain code decides which dishes are safe, embeddings rank the safe dishes by
@@ -9,16 +11,32 @@ dishes that already passed the filter. The model never decides what is safe.
 
 Live demo (static, runs in the browser): <https://hellobird.io/projects/thaiplate/>
 
+## Highlights
+
+- **Safety is decided by code, not the model.** A deterministic filter removes every dish containing an excluded allergen before the language model sees anything.
+- **0 safety violations against 2** for a single-prompt baseline across 7 test cases, after every flagged answer was verified by hand.
+- **Semantic search over 35 dishes** re-ranks the safe set by a free-text craving, running locally with no API call.
+- **Every allergen fact is traceable** to the FDA "Big 9" taxonomy and a documented ingredient map (`DATA_SOURCES.md`).
+
+## Contents
+
+- [Product documentation](#product-documentation)
+- [Getting started](#getting-started)
+- [Repository layout](#repository-layout)
+- [Evaluation](#evaluation)
+- [Known limitations](#known-limitations)
+- [Sources and acknowledgements](#sources-and-acknowledgements)
+
 ## Product documentation
 
-| item | description |
+| Item | Description |
 |---|---|
 | **Persona** | A traveller in Thailand with food allergies or a diet (vegan, vegetarian or pescatarian) who cannot read Thai menus and cannot trust a chatbot to remember that fish sauce is in almost everything. |
 | **Input** | Regions to visit, number of days, allergens to exclude (FDA "Big 9" plus molluscs, mustard and celery), a diet (vegan, vegetarian or pescatarian), a spice ceiling (0 to 5), and optionally a free-text craving such as "something sour and spicy". |
 | **Output** | A day-by-day eating plan built only from dishes whose recorded ingredients exclude every chosen allergen, with each dish's Thai name, region and why it fits. |
 | **External intelligence** | Two rented models through OpenRouter: `claude-haiku-4.5` tags each dish's flavour once, offline, during enrichment; `claude-sonnet-5` writes the itinerary, one call per request. The embedding model (`all-MiniLM-L6-v2`) runs locally. Allergen tagging, filtering and day planning are code. |
 
-### Architecture: how a request becomes a plan
+### Architecture
 
 ```mermaid
 flowchart TD
@@ -39,12 +57,12 @@ The highlighted box is the rented model at request time; every other box is code
 repository. Because the filter runs before the model, a dish containing an excluded allergen
 can never reach the prompt.
 
-### Metrics: our pipeline against a cheap model on its own
+### Results
 
 Seven test cases, each sent two ways with real API calls (`testing/REPORT.md`): the full pipeline,
 and one plain prompt to `claude-haiku-4.5` with the same constraints and no filter or retrieval.
 
-| metric | our pipeline | baseline (one prompt) |
+| Metric | Our pipeline | Baseline (one prompt) |
 |---|---|---|
 | safety violations after reading every flagged answer by hand | **0** | 2 |
 | safety violations, raw keyword count | 4 (all false positives) | 2 |
@@ -56,13 +74,13 @@ egg, and Som Tam Poo (fermented crab) to one avoiding shellfish. The pipeline co
 times more per request; the trade is a structural guarantee instead of relying on the model to
 remember every constraint.
 
-### Where to read more
+### Further reading
 
 - What each code file does: `CODE_MAP.md`
 - Where every allergen and nutrition fact comes from: `DATA_SOURCES.md`
 - The full evaluation, caveats and manual verification: `testing/REPORT.md`
 
-## Clone to a running app
+## Getting started
 
 ```bash
 git clone https://github.com/leokk1905/Thai-Plate-Food-Advisor-AI
@@ -92,7 +110,7 @@ python analyze_results.py   # scores them -> scored_results.json and REPORT.md
 The key is read from `backend/.env`, which is in `.gitignore`. It stays on the server; the
 browser only talks to the local `/api/*` routes.
 
-## Layout
+## Repository layout
 
 ```
 README.md                  this file
@@ -124,7 +142,7 @@ testing/
     REPORT.md              the results, caveats and manual verification
 ```
 
-## What is measured
+## Evaluation
 
 - **Safety violations:** any recommended dish containing an excluded allergen or diet
   ingredient. Scored by word-boundary matching against the same allergen map the pipeline uses,
@@ -133,7 +151,7 @@ testing/
   allergen data.
 - **Cost per request** and **latency**, from real calls.
 
-## Limits we found
+## Known limitations
 
 - **The keyword scorer needs a human.** It flagged four violations in our pipeline's output; all
   four were general statements about regional cooking, not recommended dishes. Prose that is true
